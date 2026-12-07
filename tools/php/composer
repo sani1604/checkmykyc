@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Composer CLI (WASM-backed PHP). See tools/php/php.mjs
+set -euo pipefail
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PHAR="$SCRIPT_DIR/composer.phar"
+if [ ! -f "$PHAR" ]; then
+  echo "composer.phar missing — fetching from github.com/composer/getcomposer.org ..." >&2
+  SHA=$(curl -s --max-time 30 "https://api.github.com/repos/composer/getcomposer.org/contents/web/download/2.10.3/composer.phar.sha256sum" \
+    -H "Accept: application/vnd.github.raw" | awk '{print $1}')
+  curl -sL --max-time 120 -H "Accept: application/vnd.github.raw" \
+    "https://api.github.com/repos/composer/getcomposer.org/contents/web/download/2.10.3/composer.phar" \
+    -o "$PHAR"
+  echo "$SHA  $PHAR" | sha256sum -c - >&2
+fi
+exec node "$SCRIPT_DIR/php.mjs" "$PHAR" "$@"

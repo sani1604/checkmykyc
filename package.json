@@ -1,0 +1,24 @@
+{
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "build": "vite build",
+        "dev": "vite",
+        "php": "node tools/php/php.mjs",
+        "composer": "node tools/php/php.mjs tools/php/composer.phar",
+        "serve": "node tools/php/serve.mjs",
+        "mailcatcher": "node tools/php/mailcatcher.mjs"
+    },
+    "dependencies": {
+        "@php-wasm/node": "3.1.54"
+    },
+    "devDependencies": {
+        "autoprefixer": "^10.4.20",
+        "axios": "^1.7.4",
+        "concurrently": "^9.0.1",
+        "laravel-vite-plugin": "^1.2.0",
+        "postcss": "^8.4.47",
+        "tailwindcss": "^3.4.13",
+        "vite": "^6.0.11"
+    }
+}
