@@ -14,12 +14,14 @@
                 <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 font-bold text-white">CY</span>
                 <span class="text-lg font-semibold tracking-tight text-slate-900">CheckYourKYC</span>
             </a>
-            <nav class="flex items-center gap-3 text-sm font-medium">
+            <nav class="flex items-center gap-1 text-sm font-medium sm:gap-2">
+                <a href="{{ route('pricing') }}" class="rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100">Pricing</a>
+                <a href="{{ route('docs.public') }}" class="rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100">Docs</a>
                 @auth
-                    <a href="{{ url('/dashboard') }}" class="rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100">Dashboard</a>
+                    <a href="{{ url('/dashboard') }}" class="ml-1 rounded-lg bg-indigo-600 px-4 py-2 text-white shadow-sm hover:bg-indigo-500">Dashboard</a>
                 @else
                     <a href="{{ route('login') }}" class="rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100">Sign in</a>
-                    <a href="{{ route('register') }}" class="rounded-lg bg-indigo-600 px-4 py-2 text-white shadow-sm hover:bg-indigo-500">Start free trial</a>
+                    <a href="{{ route('register') }}" class="ml-1 rounded-lg bg-indigo-600 px-4 py-2 text-white shadow-sm hover:bg-indigo-500">Start free trial</a>
                 @endauth
             </nav>
         </div>

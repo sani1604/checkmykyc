@@ -4,10 +4,31 @@
 
 @section('content')
 <div class="mx-auto max-w-5xl space-y-6">
-    <div>
-        <h1 class="text-xl font-bold text-slate-900">Transactions</h1>
-        <p class="text-sm text-slate-500">Every API call, its status and what it cost — invoice style.</p>
+    <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+            <h1 class="text-xl font-bold text-slate-900">Transactions</h1>
+            <p class="text-sm text-slate-500">Every API call, its status and what it cost — invoice style (PRD §8.7).</p>
+        </div>
+        <a href="{{ route('dashboard.transactions.export') }}"
+           class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50">
+            ⬇ Export CSV
+        </a>
     </div>
+
+    <form method="GET" action="{{ route('dashboard.transactions.index') }}" class="flex flex-wrap items-center gap-2">
+        <input type="text" name="q" value="{{ request('q') }}" placeholder="Search request_id or idempotency key…"
+               class="w-72 rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+        <select name="status" class="rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+            <option value="">All statuses</option>
+            @foreach (['success', 'business_rejection', 'validation_failed', 'provider_error', 'provider_timeout', 'refunded'] as $s)
+                <option value="{{ $s }}" @selected(request('status') === $s)>{{ str_replace('_', ' ', $s) }}</option>
+            @endforeach
+        </select>
+        <button class="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-slate-800">Filter</button>
+        @if (request('q') || request('status'))
+            <a href="{{ route('dashboard.transactions.index') }}" class="text-sm text-slate-500 hover:text-slate-700">Clear</a>
+        @endif
+    </form>
 
     <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <table class="min-w-full divide-y divide-slate-200 text-sm">

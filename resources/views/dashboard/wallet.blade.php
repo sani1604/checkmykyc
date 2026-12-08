@@ -24,10 +24,32 @@
         </div>
     </div>
 
-    <div class="rounded-2xl border border-indigo-100 bg-indigo-50 px-5 py-4 text-sm text-indigo-900">
-        <strong>Add funds</strong> — UPI / NEFT / card top-ups are coming soon in the next release.
-        Your trial credit of <strong>₹500 (100 checks / 30 days)</strong> is already applied.
-        Need more? Write to <a href="mailto:support@checkyourkyc.in" class="font-semibold underline">support@checkyourkyc.in</a>.
+    <div class="rounded-2xl border border-indigo-100 bg-indigo-50 p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="text-sm text-indigo-900">
+                <strong>Add funds</strong> — UPI / card / NEFT. Your trial credit of
+                <strong>₹500 (100 checks / 30 days)</strong> is already applied.
+            </div>
+        </div>
+        <form method="POST" action="{{ route('dashboard.wallet.addFunds') }}" class="mt-3 flex flex-wrap items-center gap-2">
+            @csrf
+            <select name="amount" class="rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                @foreach ([500, 1000, 2500, 5000, 10000] as $amt)
+                    <option value="{{ $amt }}">₹{{ number_format($amt) }}</option>
+                @endforeach
+                <option value="20000">₹20,000</option>
+            </select>
+            <select name="method" class="rounded-lg border-slate-300 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                <option value="upi">UPI</option>
+                <option value="card">Card</option>
+                <option value="neft">NEFT / Bank transfer</option>
+            </select>
+            <button class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500">
+                Add funds
+            </button>
+            <span class="text-xs text-indigo-500">settles instantly in this environment</span>
+            @error('amount')<p class="w-full text-sm text-rose-600">{{ $message }}</p>@enderror
+        </form>
     </div>
 
     <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">

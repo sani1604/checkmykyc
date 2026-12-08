@@ -44,6 +44,11 @@ class Organisation extends Model
         return $this->hasMany(ApiKey::class);
     }
 
+    public function webhooks(): HasMany
+    {
+        return $this->hasMany(Webhook::class);
+    }
+
     public function isActive(): bool
     {
         return $this->status === 'active';

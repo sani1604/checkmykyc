@@ -20,9 +20,17 @@
                 $nav = [
                     ['route' => 'dashboard.overview', 'label' => 'Overview', 'icon' => '▦'],
                     ['route' => 'dashboard.catalogue.index', 'label' => 'API Catalogue', 'icon' => '☰'],
+                    ['route' => 'dashboard.docs.index', 'label' => 'API Docs', 'icon' => '📖'],
+                    ['route' => 'dashboard.playground.index', 'label' => 'Playground', 'icon' => '▶'],
                     ['route' => 'dashboard.api-keys.index', 'label' => 'API Keys', 'icon' => '🔑'],
                     ['route' => 'dashboard.wallet.index', 'label' => 'Wallet', 'icon' => '₹'],
                     ['route' => 'dashboard.transactions.index', 'label' => 'Transactions', 'icon' => '⇄'],
+                    ['route' => 'dashboard.analytics.index', 'label' => 'Analytics', 'icon' => '📈'],
+                    ['route' => 'dashboard.webhooks.index', 'label' => 'Webhooks', 'icon' => '🡒'],
+                    ['route' => 'dashboard.team.index', 'label' => 'Team', 'icon' => '👥'],
+                    ['route' => 'dashboard.notifications.index', 'label' => 'Notifications', 'icon' => '🔔'],
+                    ['route' => 'dashboard.support.index', 'label' => 'Support', 'icon' => '💬'],
+                    ['route' => 'dashboard.account.edit', 'label' => 'Account Settings', 'icon' => '⚙'],
                 ];
             @endphp
             @foreach ($nav as $item)
@@ -39,15 +47,33 @@
                     Admin console
                 </a>
                 @if (request()->routeIs('admin.*'))
-                    <div class="ml-4 mt-1 space-y-1 border-l border-slate-700 pl-3">
-                        <a href="{{ route('admin.overview') }}"
-                           class="block rounded-lg px-3 py-1.5 text-sm transition {{ request()->routeIs('admin.overview') ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-white' }}">
-                            Dashboard
-                        </a>
-                        <a href="{{ route('admin.customers.index') }}"
-                           class="block rounded-lg px-3 py-1.5 text-sm transition {{ request()->routeIs('admin.customers.*') ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-white' }}">
-                            Customers
-                        </a>
+                    @php
+                        $user = auth()->user();
+                        $adminNav = array_values(array_filter([
+                            ['route' => 'admin.overview', 'label' => 'Dashboard', 'roles' => ['super_admin', 'operations_manager', 'finance_manager']],
+                            ['route' => 'admin.providers.index', 'label' => 'Providers', 'roles' => ['super_admin', 'operations_manager']],
+                            ['route' => 'admin.catalogue.index', 'label' => 'API Catalogue', 'roles' => ['super_admin', 'operations_manager']],
+                            ['route' => 'admin.mappings.index', 'label' => 'Provider Mapping', 'roles' => ['super_admin', 'operations_manager']],
+                            ['route' => 'admin.routing.index', 'label' => 'API Routing', 'roles' => ['super_admin', 'operations_manager']],
+                            ['route' => 'admin.pricing.index', 'label' => 'Pricing & Markup', 'roles' => ['super_admin', 'finance_manager']],
+                            ['route' => 'admin.customers.index', 'label' => 'Customers', 'roles' => ['super_admin', 'operations_manager', 'finance_manager']],
+                            ['route' => 'admin.api-keys.index', 'label' => 'API Keys', 'roles' => ['super_admin', 'finance_manager']],
+                            ['route' => 'admin.wallet.index', 'label' => 'Wallets', 'roles' => ['super_admin', 'finance_manager']],
+                            ['route' => 'admin.transactions.index', 'label' => 'Transactions', 'roles' => ['super_admin', 'operations_manager', 'finance_manager']],
+                            ['route' => 'admin.logs.index', 'label' => 'API Logs', 'roles' => ['super_admin', 'operations_manager', 'finance_manager']],
+                            ['route' => 'admin.analytics.index', 'label' => 'Analytics', 'roles' => ['super_admin', 'operations_manager', 'finance_manager']],
+                            ['route' => 'admin.notifications.index', 'label' => 'Notifications', 'roles' => ['super_admin', 'operations_manager', 'finance_manager']],
+                            ['route' => 'admin.team.index', 'label' => 'Team & Permissions', 'roles' => ['super_admin']],
+                            ['route' => 'admin.settings.index', 'label' => 'System Settings', 'roles' => ['super_admin']],
+                        ], fn ($item) => $user->hasAnyRole($item['roles'])));
+                    @endphp
+                    <div class="ml-4 mt-1 max-h-[52vh] space-y-0.5 overflow-y-auto border-l border-slate-700 pl-3">
+                        @foreach ($adminNav as $item)
+                            <a href="{{ route($item['route']) }}"
+                               class="block rounded-lg px-3 py-1.5 text-sm transition {{ request()->routeIs($item['route']) ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-white' }}">
+                                {{ $item['label'] }}
+                            </a>
+                        @endforeach
                     </div>
                 @endif
             @endif
