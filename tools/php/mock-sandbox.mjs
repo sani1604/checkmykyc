@@ -46,6 +46,22 @@ const server = http.createServer((req, res) => {
     res.end(JSON.stringify(body));
   };
 
+  // Humans landing here by accident (this port is an API mock, not the site).
+  if (req.method === 'GET' && (req.url === '/' || req.url === '')) {
+    const site = process.env.E2B_SANDBOX_ID
+      ? `https://8000-${process.env.E2B_SANDBOX_ID}.e2b.app`
+      : 'http://127.0.0.1:8000';
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+    res.end(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Sandbox mock API</title></head>
+<body style="font-family:system-ui;max-width:40rem;margin:4rem auto;padding:0 1rem;color:#1e293b">
+<h1>Sandbox mock API (port 8100)</h1>
+<p>This is the local stand-in for <code>api.sandbox.co.in</code> — not the website.</p>
+<p>The CheckYourKYC site lives here: <a href="${site}">${site}</a></p>
+<p>API endpoint on the site: <code>POST /v1/kyc/pan/verify</code></p>
+</body></html>`);
+    return;
+  }
+
   if (req.method !== 'POST' || !req.url.includes('/kyc/pan/verify')) {
     return send(404, { code: 404, message: 'Not found' });
   }

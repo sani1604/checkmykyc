@@ -5,8 +5,9 @@
  *   node tools/php/serve.mjs   (PORT env, default 8000)
  *
  * Static files under public/ are served directly; everything else runs
- * through Laravel. APP_URL is derived from the Host header so signed
- * URLs (email verification) match the preview origin.
+ * through Laravel. The public origin (https://{port}-{sandboxId}.e2b.app)
+ * is reconstructed from preview-proxy headers so generated URLs — assets,
+ * links, redirects, signed email URLs — always match what the browser sees.
  */
 import http from 'node:http';
 import fs from 'node:fs';
@@ -96,13 +97,43 @@ const server = http.createServer(async (req, res) => {
 
     const body = ['GET', 'HEAD'].includes(req.method) ? Buffer.alloc(0) : await readBody(req);
 
-    const host = req.headers.host || `localhost:${port}`;
-    // Trust the preview proxy's X-Forwarded-Proto for scheme-sensitive URLs.
-    // NOTE: never send HTTPS to php.run — its merge turns any value into "on".
+    // ── Public origin reconstruction ────────────────────────────────────────
+    // The platform proxies https://{port}-{sandboxId}.e2b.app → this server.
+    // Proxies may rewrite Host to 127.0.0.1 and/or drop X-Forwarded-* headers;
+    // Laravel builds absolute URLs (assets, links, redirects) from them, so a
+    // wrong origin makes the browser load http://127.0.0.1:8000/... — mixed
+    // content on the https preview and a machine that isn't the sandbox
+    // (page shows as unstyled text with dead links). Reconstruct the origin.
+    const sandboxId = process.env.E2B_SANDBOX_ID || '';
+    const previewHost = sandboxId ? `${port}-${sandboxId}.e2b.app` : '';
+    const rawHost = String(req.headers.host || `localhost:${port}`).trim();
+    const fwdHost = String(req.headers['x-forwarded-host'] || '').split(',')[0].trim();
+    const internalHost = /^(127\.0\.0\.1|localhost|0\.0\.0\.0|\[::1\])(:\d+)?$/i;
+
+    let host;
+    if (fwdHost) {
+      host = fwdHost; // explicit forwarded host always wins (incl. internal test override)
+    } else if (rawHost && !internalHost.test(rawHost)) {
+      host = rawHost; // proxy preserved the public Host
+    } else {
+      host = previewHost || rawHost || `localhost:${port}`; // rewrite internal → preview origin
+    }
+
+    // NOTE: never send a bare HTTPS key to php.run — its merge turns any
+    // value into "on". Scheme reaches PHP via X-Forwarded-Proto only.
     const fwdProto = String(req.headers['x-forwarded-proto'] || '')
       .split(',')[0]
       .trim();
-    const isHttps = fwdProto === 'https';
+    const isHttps = fwdProto === 'https' || /\.e2b\.app$/i.test(host);
+
+    // Normalised header set for PHP: one coherent origin, no stale port.
+    const outboundHeaders = {
+      ...req.headers,
+      host,
+      'x-forwarded-host': host,
+      'x-forwarded-proto': isHttps ? 'https' : 'http',
+    };
+    delete outboundHeaders['x-forwarded-port'];
 
     const serverVars = {
       REQUEST_METHOD: req.method,
@@ -114,24 +145,32 @@ const server = http.createServer(async (req, res) => {
       SERVER_PROTOCOL: 'HTTP/1.1',
       SERVER_SOFTWARE: 'checkmykyc-php-wasm-bridge',
       SERVER_NAME: host.split(':')[0],
-      SERVER_PORT: String(port),
+      // getPort() falls back to SERVER_PORT only when no Host header exists;
+      // scheme-aware default (443/80) covers the preview, keep the real port
+      // for plain-http internal access.
+      SERVER_PORT: String(isHttps ? 443 : port),
       REMOTE_ADDR: req.socket.remoteAddress || '127.0.0.1',
       HTTP_HOST: host,
       CONTENT_TYPE: req.headers['content-type'] || '',
       CONTENT_LENGTH: String(body.length),
     };
-    for (const [key, value] of Object.entries(req.headers)) {
+    for (const [key, value] of Object.entries(outboundHeaders)) {
       if (['content-type', 'content-length', 'host'].includes(key)) continue;
       serverVars['HTTP_' + key.toUpperCase().replace(/-/g, '_')] = Array.isArray(value)
         ? value.join(', ')
         : String(value);
     }
+    // Force Symfony's host/port/scheme precedence chain onto the origin we
+    // reconstructed (x-forwarded-host → port parsed from it / scheme default).
+    serverVars['HTTP_HOST'] = host;
+    serverVars['HTTP_X_FORWARDED_HOST'] = host;
+    serverVars['HTTP_X_FORWARDED_PROTO'] = isHttps ? 'https' : 'http';
 
     const response = await php.run({
       scriptPath: path.join(publicRoot, 'index.php'),
       relativeUri: req.url,
       method: req.method,
-      headers: req.headers,
+      headers: outboundHeaders,
       body: new Uint8Array(body),
       env: {
         ...process.env,
