@@ -43,6 +43,12 @@ const php = new PHP(
 );
 useHostFilesystem(php);
 
+// Quiet deprecations / keep errors out of output buffers (read per-execution via -c).
+php.writeFile(
+  '/internal/shared/php.ini',
+  '[PHP]\ndisplay_errors = Off\nlog_errors = On\nerror_reporting = E_ALL & ~E_DEPRECATED & ~E_STRICT\n'
+);
+
 // Bridge popen()/proc_open() to real host processes (git, unzip, ...).
 await php.setSpawnHandler((command, args = []) => {
   const opts = {

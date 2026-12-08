@@ -6,16 +6,39 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('organisations', function (Blueprint $table) {
             $table->id();
             $table->string('name');
+            $table->string('contact_name')->nullable();
+            $table->string('email')->nullable();
+            $table->string('mobile', 20)->nullable();
+            $table->string('gstin', 15)->nullable();
+            $table->string('business_type')->nullable();
+            $table->string('website')->nullable();
+            $table->text('address')->nullable();
+            $table->string('verification_status')->default('pending'); // pending|verified|rejected
+            $table->string('status')->default('active');              // active|suspended
+            $table->json('allowed_categories')->nullable();
+            $table->unsignedInteger('rate_limit_per_min')->default(60);
+            $table->json('ip_whitelist')->nullable();
+            $table->decimal('low_balance_threshold', 12, 2)->default(100);
+            $table->decimal('min_balance', 12, 2)->default(0);
+            $table->timestamps();
+            $table->softDeletes();
+        });
+
+        Schema::create('users', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('organisation_id')->nullable()->constrained('organisations')->nullOnDelete();
+            $table->string('name');
             $table->string('email')->unique();
+            $table->string('mobile', 20)->nullable();
+            $table->string('role')->default('customer'); // shortcut to primary spatie role
+            $table->string('status')->default('active'); // active|suspended
             $table->timestamp('email_verified_at')->nullable();
+            $table->timestamp('last_login_at')->nullable();
             $table->string('password');
             $table->rememberToken();
             $table->timestamps();
@@ -37,13 +60,11 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('users');
         Schema::dropIfExists('password_reset_tokens');
         Schema::dropIfExists('sessions');
+        Schema::dropIfExists('organisations');
     }
 };
