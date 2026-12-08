@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\OverviewController as AdminOverviewController;
 use App\Http\Controllers\Dashboard\ApiKeyController;
 use App\Http\Controllers\Dashboard\CatalogueController;
@@ -30,4 +31,9 @@ Route::middleware(['auth', 'role:super_admin|operations_manager|finance_manager'
     ->name('admin.')
     ->group(function () {
         Route::get('/', [AdminOverviewController::class, 'index'])->name('overview');
+
+        // Customers: verification, status, request limits, permissions, IP whitelist (PRD §7.7).
+        Route::get('/customers', [CustomerController::class, 'index'])->name('customers.index');
+        Route::get('/customers/{organisation}/edit', [CustomerController::class, 'edit'])->name('customers.edit');
+        Route::put('/customers/{organisation}', [CustomerController::class, 'update'])->name('customers.update');
     });

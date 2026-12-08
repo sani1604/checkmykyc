@@ -34,10 +34,22 @@
             @endforeach
             @if (auth()->user()?->isAdmin())
                 <a href="{{ route('admin.overview') }}"
-                   class="mt-4 flex items-center gap-3 rounded-lg px-3 py-2 transition {{ request()->routeIs('admin.*') ? 'bg-indigo-600 text-white' : 'hover:bg-slate-800/60 hover:text-white' }}">
+                   class="mt-4 flex items-center gap-3 rounded-lg px-3 py-2 transition {{ request()->routeIs('admin.overview') ? 'bg-indigo-600 text-white' : (request()->routeIs('admin.*') ? 'text-white' : 'hover:bg-slate-800/60 hover:text-white') }}">
                     <span class="w-4 text-center opacity-70">⚙</span>
                     Admin console
                 </a>
+                @if (request()->routeIs('admin.*'))
+                    <div class="ml-4 mt-1 space-y-1 border-l border-slate-700 pl-3">
+                        <a href="{{ route('admin.overview') }}"
+                           class="block rounded-lg px-3 py-1.5 text-sm transition {{ request()->routeIs('admin.overview') ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-white' }}">
+                            Dashboard
+                        </a>
+                        <a href="{{ route('admin.customers.index') }}"
+                           class="block rounded-lg px-3 py-1.5 text-sm transition {{ request()->routeIs('admin.customers.*') ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-white' }}">
+                            Customers
+                        </a>
+                    </div>
+                @endif
             @endif
         </nav>
         <div class="border-t border-slate-800 px-5 py-4 text-xs text-slate-500">
