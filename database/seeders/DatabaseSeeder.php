@@ -14,6 +14,7 @@ class DatabaseSeeder extends Seeder
             SettingSeeder::class,
             CatalogueSeeder::class,
             ProviderSeeder::class,
+            SandboxProviderSeeder::class,
             DeveloperTestSeeder::class,
         ]);
     }

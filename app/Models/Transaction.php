@@ -17,7 +17,8 @@ class Transaction extends Model
         'provider_cost', 'customer_price', 'tax_amount', 'margin',
         'pricing_snapshot', 'wallet_debit_id', 'refund_status',
         'idempotency_key', 'latency_ms', 'provider_latency_ms',
-        'failover_count', 'attempts', 'created_at',
+        'failover_count', 'attempts', 'response_snapshot',
+        'response_http_status', 'created_at',
     ];
 
     protected function casts(): array
@@ -31,6 +32,8 @@ class Transaction extends Model
             'margin' => 'decimal:4',
             'pricing_snapshot' => 'array',
             'attempts' => 'array',
+            'response_snapshot' => 'array',
+            'response_http_status' => 'integer',
             'failover_count' => 'integer',
             'created_at' => 'datetime',
         ];
