@@ -1,3 +1,8 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Alpine.js: hide templated elements until the component initialises. */
+[x-cloak] {
+    display: none !important;
+}
