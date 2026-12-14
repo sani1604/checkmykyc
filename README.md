@@ -1,66 +1,55 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# CheckYourKYC
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Multi-provider KYC / GST aggregation SaaS — **one unified API** (PAN, GSTIN, company, bank account and 20+ more) plus a **guided five-step client KYC onboarding flow**, with failover routing, signed webhooks, prepaid wallet billing and a full admin console.
 
-## About Laravel
+- **Site:** https://checkyourkyc.in/
+- **Stack:** Laravel 11 · MySQL 8 · Redis + Horizon (production) · Fortify + Sanctum · spatie/laravel-permission · Blade + Tailwind + Alpine · PHPUnit · HMAC-SHA256 webhooks
+- **Branding:** CheckYourKYC · support@checkyourkyc.in · BSI Business Park H-Block 160, 3rd Floor, 302, Sector-63, Noida UP 201301
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Feature map
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| Area | Highlights |
+|---|---|
+| Marketing | Landing page, `/pricing`, `/docs` API reference with request/response examples |
+| Client onboarding | 5-step wizard (business → directors → documents → consent → review), status timeline, query/resubmit, admin review queue with audit trail |
+| Customer dashboard | Catalogue, docs, API playground, keys, wallet, transactions + CSV, analytics, webhooks, team, support, account |
+| Gateway API | `POST /v1/…` bearer auth, unified envelope, Idempotency-Key, per-call INR pricing, rate limits |
+| Admin console | Providers, catalogue, mappings, routing, pricing ladder, customers, wallets, refunds, logs, analytics, onboarding reviews, team, settings — every state change audited |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Production deployment
 
-## Learning Laravel
+Built assets (`public/build`) are **committed to this repository**, so a deploy does not need Node — only:
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+```bash
+git pull
+composer install --no-dev --optimize-autoloader
+cp .env.example .env          # then set DB_*, APP_URL=https://checkyourkyc.in
+php artisan key:generate
+php artisan migrate --force
+php artisan db:seed --force   # optional demo data
+php artisan config:cache && php artisan route:cache && php artisan view:cache
+```
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+If you prefer to build assets yourself instead of using the committed bundle:
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+```bash
+npm ci && npm run build       # writes public/build (also tracked in git)
+```
 
-## Laravel Sponsors
+Local development (this sandbox toolchain):
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```bash
+node tools/php/serve.mjs      # Laravel on :8000 (PHP-WASM)
+node tools/php/mailcatcher.mjs
+node tools/php/mock-sandbox.mjs
+bash tools/php/composer install
+tools/php/php vendor/bin/phpunit
+```
 
-### Premium Partners
+## Testing
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+```bash
+tools/php/php vendor/bin/phpunit --testdox
+```
 
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+The suite covers the gateway (auth, billing, idempotency, failover, rate limits), wallet service, RBAC matrix, registration onboarding, admin console, marketing/customer pages and the complete client onboarding journey.
