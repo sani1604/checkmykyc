@@ -40,6 +40,23 @@
         </div>
     @endunless
 
+    {{-- Client KYC onboarding — the core journey --}}
+    <a href="{{ route('dashboard.onboarding.index') }}"
+       class="group flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-2xl border border-indigo-200 bg-gradient-to-r from-indigo-600 via-indigo-500 to-violet-500 px-6 py-5 text-white shadow-md transition hover:shadow-lg">
+        <div>
+            <div class="flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-indigo-100">
+                <span class="text-lg">🪪</span> Client KYC Onboarding
+            </div>
+            <h2 class="mt-1 text-lg font-bold">Onboard your clients through KYC — in one guided flow</h2>
+            <p class="mt-0.5 max-w-xl text-sm text-indigo-100">
+                Business details → directors &amp; partners → documents → consent → review. Track every application's status live.
+            </p>
+        </div>
+        <span class="rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-indigo-700 shadow-sm transition group-hover:scale-105">
+            Start onboarding →
+        </span>
+    </a>
+
     {{-- Stats --}}
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">

@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\CatalogueController as AdminCatalogueController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\LogController as AdminLogController;
 use App\Http\Controllers\Admin\MappingController as AdminMappingController;
+use App\Http\Controllers\Admin\OnboardingController as AdminOnboardingController;
 use App\Http\Controllers\Admin\NotificationController as AdminNotificationController;
 use App\Http\Controllers\Admin\OverviewController as AdminOverviewController;
 use App\Http\Controllers\Admin\PricingController as AdminPricingController;
@@ -21,6 +22,7 @@ use App\Http\Controllers\Dashboard\ApiKeyController;
 use App\Http\Controllers\Dashboard\CatalogueController;
 use App\Http\Controllers\Dashboard\DocsController;
 use App\Http\Controllers\Dashboard\NotificationController;
+use App\Http\Controllers\Dashboard\OnboardingController as DashboardOnboardingController;
 use App\Http\Controllers\Dashboard\OverviewController;
 use App\Http\Controllers\Dashboard\PlaygroundController;
 use App\Http\Controllers\Dashboard\SupportController;
@@ -96,6 +98,18 @@ Route::middleware(['auth', 'verified'])->prefix('dashboard')->name('dashboard.')
     // Account settings (§8.12)
     Route::get('/account', [AccountController::class, 'edit'])->name('account.edit');
     Route::put('/account', [AccountController::class, 'update'])->name('account.update');
+
+    // Client KYC onboarding wizard — the core product journey
+    Route::get('/onboarding', [DashboardOnboardingController::class, 'index'])->name('onboarding.index');
+    Route::get('/onboarding/create', [DashboardOnboardingController::class, 'create'])->name('onboarding.create');
+    Route::post('/onboarding', [DashboardOnboardingController::class, 'store'])->name('onboarding.store');
+    Route::get('/onboarding/{application}/edit', [DashboardOnboardingController::class, 'edit'])->name('onboarding.edit');
+    Route::put('/onboarding/{application}', [DashboardOnboardingController::class, 'update'])->name('onboarding.update');
+    Route::post('/onboarding/{application}/submit', [DashboardOnboardingController::class, 'submit'])->name('onboarding.submit');
+    Route::post('/onboarding/{application}/resubmit', [DashboardOnboardingController::class, 'resubmit'])->name('onboarding.resubmit');
+    Route::delete('/onboarding/{application}', [DashboardOnboardingController::class, 'destroy'])->name('onboarding.destroy');
+    Route::get('/onboarding/{application}/documents/{document}', [DashboardOnboardingController::class, 'download'])->name('onboarding.document');
+    Route::get('/onboarding/{application}', [DashboardOnboardingController::class, 'show'])->name('onboarding.show');
 });
 
 /*
@@ -131,6 +145,12 @@ Route::middleware(['auth', 'role:super_admin|operations_manager'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
+        // Client onboarding review queue
+        Route::get('/onboarding', [AdminOnboardingController::class, 'index'])->name('onboarding.index');
+        Route::get('/onboarding/{application}/documents/{document}', [AdminOnboardingController::class, 'download'])->name('onboarding.document');
+        Route::post('/onboarding/{application}/status', [AdminOnboardingController::class, 'updateStatus'])->name('onboarding.status');
+        Route::get('/onboarding/{application}', [AdminOnboardingController::class, 'show'])->name('onboarding.show');
+
         Route::get('/providers', [AdminProviderController::class, 'index'])->name('providers.index');
         Route::put('/providers/{provider}', [AdminProviderController::class, 'update'])->name('providers.update');
         Route::post('/providers/{provider}/test', [AdminProviderController::class, 'test'])->name('providers.test');

@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
             ProviderSeeder::class,
             SandboxProviderSeeder::class,
             DeveloperTestSeeder::class,
+            OnboardingSeeder::class,
         ]);
     }
 }

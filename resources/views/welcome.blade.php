@@ -10,12 +10,12 @@
                 ₹500 trial = 100 checks / 30 days
             </span>
             <h1 class="mt-6 text-4xl font-bold tracking-tight text-slate-900 sm:text-6xl">
-                Verification, <span class="text-indigo-600">simplified</span>.
+                Onboard clients through <span class="text-indigo-600">KYC</span>, in minutes.
             </h1>
             <p class="mt-6 text-lg leading-8 text-slate-600">
-                One unified API and one API key for KYC, GST and business verification across India.
-                We route your requests to multiple providers behind the scenes — with failover,
-                transparent pricing and full analytics.
+                A guided five-step flow takes your client from business details to verified KYC —
+                directors, documents, consent and review in one place. Plus one unified API for
+                PAN, GST and business verification across India.
             </p>
             <div class="mt-10 flex flex-wrap items-center gap-4">
                 <a href="{{ route('register') }}" class="rounded-lg bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500">
@@ -28,6 +28,40 @@
                     Read the docs →
                 </a>
             </div>
+        </div>
+    </div>
+</div>
+
+<div class="mx-auto max-w-6xl px-4 pb-6 sm:px-6">
+    {{-- The onboarding journey — centerpiece --}}
+    <div class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+        <div class="border-b border-slate-100 bg-gradient-to-r from-indigo-50 via-white to-violet-50 px-6 py-5 sm:px-8">
+            <p class="text-xs font-bold uppercase tracking-widest text-indigo-600">Client KYC onboarding</p>
+            <h2 class="mt-1 text-xl font-bold text-slate-900">One guided flow — from details to verified</h2>
+        </div>
+        <ol class="grid divide-x divide-slate-100 sm:grid-cols-5">
+            @php
+                $journey = [
+                    ['n' => '1', 't' => 'Business details', 'd' => 'Entity type, PAN, GSTIN, address and contact.'],
+                    ['n' => '2', 't' => 'Directors & partners', 'd' => 'Everyone on record, with PAN, DOB and shareholding.'],
+                    ['n' => '3', 't' => 'Documents', 'd' => 'PAN, incorporation, address proof, bank statement.'],
+                    ['n' => '4', 't' => 'Consent', 'd' => 'Legally valid digital consent and declaration.'],
+                    ['n' => '5', 't' => 'Review & status', 'd' => 'Our team verifies within 1 business day — track live.'],
+                ];
+            @endphp
+            @foreach ($journey as $step)
+                <li class="px-5 py-6">
+                    <span class="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-600 text-sm font-bold text-white">{{ $step['n'] }}</span>
+                    <h3 class="mt-3 text-sm font-bold text-slate-900">{{ $step['t'] }}</h3>
+                    <p class="mt-1 text-xs leading-5 text-slate-500">{{ $step['d'] }}</p>
+                </li>
+            @endforeach
+        </ol>
+        <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-slate-50/60 px-6 py-4 sm:px-8">
+            <p class="text-sm text-slate-600">Drafts autosave — come back anytime. Queries come back inline with your response.</p>
+            <a href="{{ route('register') }}" class="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500">
+                Start your first onboarding →
+            </a>
         </div>
     </div>
 </div>

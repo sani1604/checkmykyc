@@ -19,6 +19,7 @@
             @php
                 $nav = [
                     ['route' => 'dashboard.overview', 'label' => 'Overview', 'icon' => '▦'],
+                    ['route' => 'dashboard.onboarding.index', 'label' => 'Client Onboarding', 'icon' => '🪪'],
                     ['route' => 'dashboard.catalogue.index', 'label' => 'API Catalogue', 'icon' => '☰'],
                     ['route' => 'dashboard.docs.index', 'label' => 'API Docs', 'icon' => '📖'],
                     ['route' => 'dashboard.playground.index', 'label' => 'Playground', 'icon' => '▶'],
@@ -51,6 +52,7 @@
                         $user = auth()->user();
                         $adminNav = array_values(array_filter([
                             ['route' => 'admin.overview', 'label' => 'Dashboard', 'roles' => ['super_admin', 'operations_manager', 'finance_manager']],
+                            ['route' => 'admin.onboarding.index', 'label' => 'Onboarding Reviews', 'roles' => ['super_admin', 'operations_manager']],
                             ['route' => 'admin.providers.index', 'label' => 'Providers', 'roles' => ['super_admin', 'operations_manager']],
                             ['route' => 'admin.catalogue.index', 'label' => 'API Catalogue', 'roles' => ['super_admin', 'operations_manager']],
                             ['route' => 'admin.mappings.index', 'label' => 'Provider Mapping', 'roles' => ['super_admin', 'operations_manager']],
