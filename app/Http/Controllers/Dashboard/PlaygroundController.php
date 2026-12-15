@@ -25,7 +25,8 @@ class PlaygroundController extends Controller
     public function index()
     {
         $organisation = Auth::user()->organisation;
-        $services = ApiService::where('status', 'enabled')->orderBy('name')->get();
+        $services = $this->playableServices();
+        $default = $services->firstWhere('slug', 'pan-verify') ?? $services->first();
         $hasTestKey = $organisation->apiKeys()
             ->where('type', ApiKeyType::Test->value)
             ->whereNull('revoked_at')
@@ -35,8 +36,8 @@ class PlaygroundController extends Controller
             'organisation' => $organisation,
             'services' => $services,
             'hasTestKey' => $hasTestKey,
-            'defaultService' => 'pan-verify',
-            'prefill' => $this->prefill('pan-verify'),
+            'defaultService' => $default?->slug,
+            'prefill' => $this->prefill($default?->slug ?? ''),
         ]);
     }
 
@@ -44,9 +45,12 @@ class PlaygroundController extends Controller
     {
         $organisation = Auth::user()->organisation;
 
+        $playable = $this->playableServices()->pluck('slug');
         $data = $request->validate([
-            'service' => ['required', 'string', Rule::exists('api_services', 'slug')->where('status', 'enabled')],
+            'service' => ['required', 'string', Rule::in($playable)],
             'payload' => ['required', 'string', 'max:20000'],
+        ], [
+            'service.in' => 'This API is not enabled for live playground calls yet — see the API Catalogue for the full list.',
         ]);
 
         $service = ApiService::where('slug', $data['service'])->firstOrFail();
@@ -95,7 +99,7 @@ class PlaygroundController extends Controller
 
         return view('dashboard.playground', [
             'organisation' => $organisation,
-            'services' => ApiService::where('status', 'enabled')->orderBy('name')->get(),
+            'services' => $this->playableServices(),
             'hasTestKey' => true,
             'defaultService' => $service->slug,
             'prefill' => json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES),
@@ -103,6 +107,35 @@ class PlaygroundController extends Controller
             'resultStatus' => $status,
             'elapsedMs' => $elapsedMs,
         ]);
+    }
+
+    /**
+     * Services the request form may offer: enabled AND wired to at least one
+     * active, reachable provider. The seeded placeholder providers live on
+     * RFC2606 `example.in` domains (PRD demo data) and can never resolve —
+     * APIs mapped only to those are dummy and must not appear here.
+     */
+    private function playableServices()
+    {
+        // Filtered in PHP (not SQL): the placeholder check must not use
+        // NOT LIKE inside a correlated EXISTS — some SQLite builds (our
+        // PHP-WASM runtime) evaluate that incorrectly.
+        return ApiService::where('status', 'enabled')
+            ->with(['mappings' => function ($query) {
+                $query->where('status', 'active')->with('provider');
+            }])
+            ->get()
+            ->filter(function (ApiService $service) {
+                return $service->mappings->contains(function ($mapping) {
+                    $provider = $mapping->provider;
+
+                    return $provider !== null
+                        && $provider->status === 'active'
+                        && ! str_ends_with((string) $provider->base_url, '.example.in');
+                });
+            })
+            ->sortBy('name')
+            ->values();
     }
 
     private function prefill(string $slug): string

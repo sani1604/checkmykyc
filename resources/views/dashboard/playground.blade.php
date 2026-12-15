@@ -32,6 +32,11 @@
                         </option>
                     @endforeach
                 </select>
+                <p class="mt-1.5 text-xs text-slate-500">
+                    Only APIs wired to a live provider can be called here —
+                    <a href="{{ route('dashboard.catalogue.index') }}" class="font-semibold text-indigo-600 hover:underline">see the full API Catalogue</a>
+                    for the complete list.
+                </p>
                 @error('service')<p class="mt-1 text-sm text-rose-600">{{ $message }}</p>@enderror
             </div>
 

@@ -15,6 +15,7 @@ use Database\Seeders\RoleSeeder;
 use Database\Seeders\SandboxProviderSeeder;
 use Database\Seeders\SuperAdminSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Tests\Concerns\RefreshesDatabaseSafely;
 use Tests\TestCase;
@@ -239,6 +240,25 @@ class CompleteSiteTest extends TestCase
         $response->assertOk();
         $this->assertStringContainsString('text/csv', $response->headers->get('Content-Type'));
         $this->assertStringContainsString('Request ID', $response->streamedContent());
+    }
+
+    public function test_playground_request_form_hides_dummy_apis(): void
+    {
+        $this->actingAs($this->user);
+
+        // The request form must only offer APIs wired to a real provider —
+        // placeholder (example.in) providers are demo data and unreachable.
+        $response = $this->get('/dashboard/playground');
+        $response->assertOk()->assertSee('pan-verify', false);
+        $response->assertDontSee('value="aadhaar-verify"');
+        $response->assertDontSee('value="gst-search"');
+        $response->assertDontSee('value="ifsc-lookup"');
+
+        // Forcing a dummy slug through the form is rejected.
+        $this->post('/dashboard/playground', [
+            'service' => 'ifsc-lookup',
+            'payload' => '{}',
+        ])->assertSessionHasErrors('service');
     }
 
     public function test_playground_runs_a_live_gateway_call(): void
